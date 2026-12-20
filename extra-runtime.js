@@ -214,6 +214,8 @@ function extraStage(t){
  }else if(song.pack==='evil-reference'){drawEvilReferenceStage(t);
  }else if(song.pack==='undertale'){drawUndertaleStage(t);
  }else if(song.pack==='galaxy'){drawGalaxyStage(t);
+ }else if(song.pack==='fnf'){
+  extraSprite('fnf/'+song.stage,0,0,0,1120,530);drawFNFActors(t);
  }else if(song.pack==='garcello'){
   for(const l of garcelloLayers())extraSprite(l.key,0,l.x,l.y,l.w,l.h);
   drawGarcelloActors(t);
@@ -670,6 +672,11 @@ function allStarsBackgroundTime(t){
  return Math.max(0,t-start);
 }
 
+function drawFNFActors(t){
+ if(extraState.chars.gf)extraActor('gf',t,560,415);
+ extraActor('nova',t,270,475);
+ extraActor('echo',t,850,475);
+}
 function garcelloLayers(){return [{key:'garcello/stage/'+song.stage,x:0,y:0,w:1120,h:530}];}
 function drawGarcelloActors(t){extraActor('gf',t,560,415);extraActor('nova',t,270,475);extraActor('echo',t,850,475);}
 
