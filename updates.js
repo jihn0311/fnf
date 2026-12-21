@@ -2,6 +2,7 @@
 // Every new release needs a unique id and changes:{mods:0,major:0,minor:1}.
 // See VERSIONING.md. Counts are cumulative; do not reset other components.
 const GAME_UPDATES = [
+ {id:'ranking-outbox-20261127',changes:{mods:0,major:0,minor:1},date:'2026-11-27',title:'랭킹 입력과 재등록',items:['닉네임 입력 중 게임 단축키를 막고 Enter로 등록할 수 있게 했습니다.','서버에 연결하지 못한 기록은 이 기기에 보관하고 연결 복구 후 랭킹을 열면 다시 등록합니다.']},
  {id:'2026-11-27-fnf-original',changes:{mods:1,major:0,minor:0},date:'2026-11-27',title:'FNF Original',items:['Tutorial, Week 1–7, Weekend 1 및 Erect와 Pico 리믹스 추가','Erect는 Normal, Nightmare 채보는 Hard에서 선택합니다.'] },
  {id:'2026-11-21-bf-mic-eye',changes:{mods:0,major:0,minor:1},date:'2026-11-21',title:'마이크 BF 눈 수정',items:['마이크를 든 BF의 두 번째 포즈에서 양쪽 눈이 보이도록 수정했습니다.']},
  {id:'2026-11-21-mobile-slide',changes:{mods:0,major:0,minor:1},date:'2026-11-21',title:'모바일 슬라이드 입력',items:['손가락을 떼지 않고 옆 화살표로 밀면 해당 방향으로 입력이 바뀝니다.','화살표 영역 밖에서는 누름을 해제하고 다시 들어오면 입력합니다. 여러 손가락도 각각 처리합니다.']},
