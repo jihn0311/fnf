@@ -154,7 +154,7 @@ function extraActor(side,t,x,y,black=false){
  // Keep BF's feet anchored while enlarging the pre-white-background phases.
  if(songId==='tainted-destruction'&&t<320*BEAT&&s.chars[side].startsWith('tainted:bf_des'))ctx.scale(1.4,1.4);
  // Deathmatch character JSON describes the opponent-facing base; the player slot reverses it.
- const flip=(song.pack==='death'||song.pack==='impostor'||song.pack==='mario'||song.pack==='corruption')?(!!a.flip)!==(side==='echo'):!!a.flip;
+ const flip=(song.pack==='matt'||song.pack==='death'||song.pack==='impostor'||song.pack==='mario'||song.pack==='corruption')?(!!a.flip)!==(side==='echo'):!!a.flip;
  const destructionMoved=songId==='tainted-destruction'&&t>=112*BEAT;
  // Destruction BF sprites already face the opponent from the right-hand position.
  const facingFlip=song.sceneKey==='dustin-broken-reality'&&s.chars[side]==='dustin:bf_itsover'?false:((song.pack==='silly'||songId==='tainted-defeat')&&side==='echo')||(songId==='tainted-destruction'&&s.chars[side].startsWith('tainted:bf_des'))?false:flip!==destructionMoved;
@@ -214,6 +214,7 @@ function extraStage(t){
  }else if(song.pack==='evil-reference'){drawEvilReferenceStage(t);
  }else if(song.pack==='undertale'){drawUndertaleStage(t);
  }else if(song.pack==='galaxy'){drawGalaxyStage(t);
+ }else if(song.pack==='matt'){extraSprite('matt/stage/'+song.stage,0,0,0,1120,530);drawFNFActors(t);
  }else if(song.pack==='fnf'){
   extraSprite('fnf/'+song.stage,0,0,0,1120,530);drawFNFActors(t);
  }else if(song.pack==='garcello'){

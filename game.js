@@ -65,7 +65,7 @@ function playerSide(){return settings.playSide==='nova'?'nova':'echo';}
 function autoSide(){return playerSide()==='echo'?'nova':'echo';}
 function sectionAt(t){if(song.sections){const section=song.sections.find(s=>t>=s.start&&t<s.end);return section?section.mode:t<song.sections[0].start?'intro':'outro';}const beat=Math.round(t/BEAT*1e8)/1e8;return beat<8?'intro':beat>=song.beats-4?'outro':song.parts[Math.floor((beat-8)/8)];}
 function sings(side,t){const part=sectionAt(t);return part===side||part==='duet';}
-function laneX(lane,side='echo'){if(song.pack==='silly'&&extraState?.middle&&side==='echo')return 425+lane*90;const swap=song.sceneKey==='dustin-broken-reality'?1:typeof tripleActive==='function'&&tripleActive()?tripleSwap():typeof extraSwap==='function'?extraSwap():0;return (side==='nova'?135+580*swap:715-580*swap)+lane*90;}
+function laneX(lane,side='echo'){if(song.mattKeys)return (side==='nova'?270:850)+(lane-(song.mattKeys-1)/2)*490/song.mattKeys;if(song.pack==='silly'&&extraState?.middle&&side==='echo')return 425+lane*90;const swap=song.sceneKey==='dustin-broken-reality'?1:typeof tripleActive==='function'&&tripleActive()?tripleSwap():typeof extraSwap==='function'?extraSwap():0;return (side==='nova'?135+580*swap:715-580*swap)+lane*90;}
 function singingEnd(side,t,hold,miss){
  if(miss)return t+hold;const chart=side===playerSide()?notes:opponentNotes;let lo=0,hi=chart.length;
  while(lo<hi){const mid=(lo+hi)>>>1;if(chart[mid].time<=t+.001)lo=mid+1;else hi=mid;}
@@ -74,7 +74,7 @@ function singingEnd(side,t,hold,miss){
  return t+hold;
 }
 function animateSinger(side,lane,t,duration=0,miss=false){
- const previous=actors[side],hold=(song.pack==='survent'?.36:song.pack==='impostor'?.2:.23)*(settings.rate||1);
+ lane=mattDirection(lane);const previous=actors[side],hold=(song.pack==='survent'?.36:song.pack==='impostor'?.2:.23)*(settings.rate||1);
  const same=!miss&&!previous.miss&&previous.lane===lane&&previous.until>t;
  actors[side]={lane,at:same?previous.at:t,until:singingEnd(side,t,Math.max(hold,duration),miss),sustainUntil:duration>0?t+duration:-1,miss};
 }
@@ -132,9 +132,23 @@ function createChart(difficulty = settings.difficulty, side = playerSide()){
   }
   return chart;
 }
-function setSettingsLocked(locked){for(const id of ['song','performance-mode','difficulty','scroll','rate','practice','nightmare','play-side','bot-mode'])$(id).disabled=locked;for(const button of document.querySelectorAll?.('.mod-card, #change-mod')||[])button.disabled=locked;}
+function setSettingsLocked(locked){if($('matt-count'))$('matt-count').disabled=locked||mobileMode;if($('mobile-mode'))$('mobile-mode').disabled=!!song.mattKeys&&locked;for(const id of ['song','performance-mode','difficulty','scroll','rate','practice','nightmare','play-side','bot-mode'])$(id).disabled=locked;for(const button of document.querySelectorAll?.('.mod-card, #change-mod')||[])button.disabled=locked;}
+function mattBindings(k){return ({6:['s','d','f','j','k','l'],7:['s','d','f',' ','j','k','l'],9:['a','s','d','f',' ','j','k','l',';']})[k];}
+function mattDirection(i){return song.mattKeys?({6:[0,2,3,0,1,3],7:[0,2,3,1,0,1,3],9:[0,1,2,3,2,0,1,2,3]})[song.mattKeys][i]:i;}
 function readSettings(){
-  selectSong($('song').value);
+  const selected=$('song').value,track=SONGS[selected],count=$('matt-count');
+  let choice=selected;
+  if(count&&$('matt-choice')){
+   const k=track?.mattOption;
+   $('matt-choice').hidden=!k;
+   if(count.dataset.track!==selected||mobileMode)count.value='4';
+   count.dataset.track=selected;
+   for(const o of count.options)o.hidden=o.disabled=+o.value!==4&&+o.value!==k;
+   count.disabled=mobileMode;
+   if(k&&+count.value===k)choice=(track.baseSongId||selected)+'-'+k+'k'+(track.lowSpec?'-low':'');
+   $('matt-guide').textContent=mobileMode?'모바일은 4키 지원':(mattBindings(+count.value)||playKeys).map(key=>key===' '?'SPACE':key.toUpperCase()).join(' · ');
+  }
+  selectSong(choice);
   const available=song.charts?Object.keys(song.charts):['easy','normal','hard'];
   for(const option of ($('difficulty').options||[]))option.disabled=!available.includes(option.value);
   if(!available.includes($('difficulty').value))$('difficulty').value=song.defaultDifficulty||available[0];
@@ -362,7 +376,7 @@ function press(lane){
     if(note.hurt&&typeof extraHurt==='function'){extraHurt(note,'hit');return;}
     note.hitOffsetMs=(t-note.time)/(settings.rate||1)*1000;
     const {kind,value,points}=timingResult((note.time-t)/(settings.rate||1));if(!note.noAnimation)animateSinger(playerSide(),lane,t,Math.max(0,note.time+(note.duration||0)-t));if(typeof extraNote==='function')extraNote(note,playerSide());
-    if(note.duration){note.holding=true;note.headKind=kind;note.headValue=value;note.headPoints=points;note.nextTick=Math.max(t,note.time)+.15*(settings.rate||1);judge({...note,done:false},kind,value,points);feedback=kind.toUpperCase();feedbackOffsetMs=note.hitOffsetMs;feedbackAt=t;feedbackColor=COLORS[lane];if(kind==='perfect')splash(lane);if(kind==='bad')combo=0;}
+    if(note.duration){note.holding=true;note.headKind=kind;note.headValue=value;note.headPoints=points;note.nextTick=Math.max(t,note.time)+.15*(settings.rate||1);judge({...note,done:false},kind,value,points);feedback=kind.toUpperCase();feedbackOffsetMs=note.hitOffsetMs;feedbackAt=t;feedbackColor=COLORS[mattDirection(lane)];if(kind==='perfect')splash(lane);if(kind==='bad')combo=0;}
     else judge(note,kind,value,points);
   }
 }
@@ -539,6 +553,21 @@ function draw(t){prepareStageResolution();
   const visibleUntil=t+LEAD/(settings.speed*(typeof dustinScrollFactor==='function'?dustinScrollFactor(t):1)*(typeof impostorScrollSpeed==='function'?impostorScrollSpeed(t):1))*1.3;
   const galaxyNotes=typeof drawGalaxyNotes==='function'&&drawGalaxyNotes(t);
   for(const side of ['nova','echo']){
+    if(song.mattKeys){
+      const k=song.mattKeys,keys=mattBindings(k),size=210/k,y0=targetY(side,t),human=side===playerSide(),chart=human?notes:opponentNotes;
+      for(let i=0;i<k;i++){
+        const x=laneX(i,side),d=mattDirection(i),lit=human?(flashes[i]>t||laneHeld(i)||botLit[i]):opponentLit[i];
+        stageArrow(x,y0,d,size,lit?COLORS[d]:'#aab7cd',false,t);
+      }
+      for(let j=chartStart(chart);j<chart.length;j++){
+        const n=chart[j];if(n.time>visibleUntil)break;if(n.done)continue;
+        const x=laneX(n.lane,side),d=mattDirection(n.lane),y=(human?n.holding:n.started)?y0:noteY(n.time,t,side);
+        if(n.duration)sustainSkin(x,y,noteY(n.time+n.duration,t,side),d,COLORS[d],false);
+        stageArrow(x,y,d,size,COLORS[d],true,t,n.time);
+      }
+      if(human)keys.forEach((key,i)=>label(key===' '?'SPACE':key.toUpperCase(),laneX(i,side),y0+size+12,13,'#ffffff'));
+      continue;
+    }
     if(galaxyNotes)continue;
     if(impostorVideo||typeof allStarsCinemaActive==='function'&&allStarsCinemaActive(t))continue;
     if(typeof sillyCutsceneActive==='function'&&((side==='nova'&&sillyCutsceneActive(t))||(side==='echo'&&sillyOpeningActive(t))))continue;
@@ -582,7 +611,7 @@ function draw(t){prepareStageResolution();
   splashes=splashes.filter(effect=>t-effect.at<.45);
   for(const effect of splashes){
     const age=Math.max(0,t-effect.at),progress=age/.45,x=laneX(effect.lane,playerSide()),y=targetY();
-    ctx.save();ctx.globalAlpha=1-progress;ctx.strokeStyle=COLORS[effect.lane];ctx.lineWidth=3*(1-progress)+1;
+    ctx.save();ctx.globalAlpha=1-progress;ctx.strokeStyle=COLORS[mattDirection(effect.lane)];ctx.lineWidth=3*(1-progress)+1;
     ctx.beginPath();ctx.arc(x,y,25+progress*45,0,Math.PI*2);ctx.stroke();
     for(let i=0;i<10;i++){
       const angle=i*Math.PI/5,radius=29+progress*65;
@@ -604,6 +633,8 @@ function frame(timestamp){updateHealthDirection();trackRenderBudget(timestamp);c
   draw(state==='ready'?0:t);if(typeof updateSongProgress==='function')updateSongProgress(state==='ready'||state==='loading'?0:t);requestAnimationFrame(frame);
 }
 $('start').addEventListener('click',()=>state==='paused'?pause():start());$('pause').addEventListener('click',pause);
+$('matt-count')?.addEventListener('change',()=>{ $('song').dispatchEvent(new Event('input'));$('song').dispatchEvent(new Event('change')); });
+$('mobile-mode')?.addEventListener('click',()=>{if(song.mattOption&&['ready','finished'].includes(state))$('song').dispatchEvent(new Event('input'));});
 $('restart').addEventListener('click',restartSong);$('stop-song').addEventListener('click',stopSong);
 $('sound').addEventListener('click',()=>{muted=!muted;if(!muted&&volumeLevel===0)volumeLevel=1;if(master)master.gain.value=muted?0:.65*volumeLevel;$('sound').textContent=muted?'SOUND OFF':'SOUND ON';$('sound').setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');});
 document.addEventListener('keydown',e=>{
@@ -614,6 +645,10 @@ document.addEventListener('keydown',e=>{
   if(key==='Escape'&&document.querySelector('.game')?.classList.contains('game-only')&&!document.fullscreenElement){e.preventDefault();setGameOnly(false);return;}
   if(key==='Escape'||(key==='Enter'&&['playing','paused'].includes(state))){e.preventDefault();if(!e.repeat)pause();return;}
   if(e.target?.matches?.('select,input,button')&&state!=='playing')return;
+  if(song.mattKeys){
+    const lane=mattBindings(song.mattKeys).indexOf(e.code==='Semicolon'?';':key);
+    if(lane>=0){e.preventDefault();if(!e.repeat)inputDown('key:'+key,lane);}return;
+  }
   if(KEYS[key]!==undefined){e.preventDefault();if(!e.repeat)inputDown('key:'+key,KEYS[key]);}
 });
 document.addEventListener('keyup',e=>{if(typeof dustinKey==='function')dustinKey(e,false);const key=inputKey(e);inputUp('key:'+key);});
@@ -663,13 +698,13 @@ document.addEventListener('fullscreenchange',()=>{
 
 // Story sequence from the original Impostor V4 weeks/weekList.txt and week JSONs.
 const impostorStoryOrder=["sussus-moogus", "sabotage", "meltdown", "sussus-toogus", "lights-down", "reactor", "ejected", "mando", "dlow", "oversight", "danger", "double-kill", "defeat", "ashes", "magmatic", "boiling-point", "delusion", "blackout", "neurotic", "heartbeat", "pinkwave", "pretender", "o2", "voting-time", "turbulence", "victory", "titular", "greatest-plan", "reinforcements", "armed", "sussy-bussy", "rivals", "chewmate", "christmas", "spookpostor", "alpha-moogus", "actin-sus"];
-const modNames={fnf:'FNF Original','evil-reference':'Corruption · 영상 재구성',undertale:'UNDERTALE · Sans / Asriel / Flowey',galaxy:'In the Galaxy',corruption:'Corruption+',dustin:'Dustin',qt:'QT · 회피 있음','qt-safe':'QT · 회피 없음',sonic:'Sonic.exe',virus:'Virus R',death:'Deathmatch',tainted:'Tainted Fate',silly:'Silly Billy',impostor:'Impostor V4',survent:'Mid-Fight Masses / Selever',agoti:'A.G.O.T.I',camellia:'Camellia',kapi:'Kapi · Arcade Showdown',garcello:'Garcello · Smoke ’Em Out Struggle',mario:"Mario’s Madness",original:'기본 곡 / 추가 음악'};
+const modNames={matt:"Wii Funkin’ · VS Matt V3",fnf:'FNF Original','evil-reference':'Corruption · 영상 재구성',undertale:'UNDERTALE · Sans / Asriel / Flowey',galaxy:'In the Galaxy',corruption:'Corruption+',dustin:'Dustin',qt:'QT · 회피 있음','qt-safe':'QT · 회피 없음',sonic:'Sonic.exe',virus:'Virus R',death:'Deathmatch',tainted:'Tainted Fate',silly:'Silly Billy',impostor:'Impostor V4',survent:'Mid-Fight Masses / Selever',agoti:'A.G.O.T.I',camellia:'Camellia',kapi:'Kapi · Arcade Showdown',garcello:'Garcello · Smoke ’Em Out Struggle',mario:"Mario’s Madness",original:'기본 곡 / 추가 음악'};
 let selectedMod=null;
 function songFamily(id,track){return track.pack||((track.baseSongId||id).startsWith('sonic-')?'sonic':'original');}
 function buildModCards(){
  const root=$('mod-cards');if(!root)return;root.replaceChildren();
  for(const [family,name] of Object.entries(modNames)){
-  const tracks=Object.entries(SONGS).filter(([id,s])=>!s.lowSpec&&songFamily(id,s)===family);if(!tracks.length)continue;
+  const tracks=Object.entries(SONGS).filter(([id,s])=>!s.lowSpec&&!s.mattKeys&&songFamily(id,s)===family);if(!tracks.length)continue;
   const button=document.createElement('button');button.type='button';button.className='mod-card';button.dataset.mod=family;
   const icon=document.createElement('img');icon.src='assets/mod-icons/'+family+'.webp';icon.alt='';icon.width=72;icon.height=72;
   const title=document.createElement('strong');title.textContent=name;
@@ -699,7 +734,7 @@ function rebuildSongPicker(){
  let nextImpostor=0,nextMario=0;
  for(const entry of entries){
   const [id,track]=entry[1].pack==='impostor'?orderedImpostor[nextImpostor++]:entry[1].pack==='mario'?orderedMario[nextMario++]:entry;
-  if(songFamily(id,track)!==selectedMod||!!track.lowSpec!==low)continue;
+  if(track.mattKeys||songFamily(id,track)!==selectedMod||!!track.lowSpec!==low)continue;
   const family=track.pack|| (id.startsWith('sonic-')||track.baseSongId?.startsWith('sonic-')?'sonic':'original');
   const name=family==='fnf'?track.genre:modNames[family]||family;
   if(!groups.has(name)){const group=document.createElement('optgroup');group.label=name;groups.set(name,group);picker.appendChild(group);}

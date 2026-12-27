@@ -124,7 +124,7 @@ function drawLowSpecStage(t){
   else if(song.pack==='camellia')drawCamelliaActors(t);
   else if(song.pack==='undertale')drawUndertaleActors(t);
   else if(song.pack==='galaxy')drawGalaxyActors(t);
-  else if(song.pack==='fnf')drawFNFActors(t);
+  else if(song.pack==='fnf'||song.pack==='matt')drawFNFActors(t);
   else if(song.pack==='garcello')drawGarcelloActors(t);
   else if(song.pack==='dustin')drawDustinActors(t);
   else if(song.pack==='agoti')drawAgotiActors(t);
@@ -151,6 +151,7 @@ function lowSpecLayers(){
  if(song.pack==='camellia')return camelliaLayers();
  if(song.pack==='undertale')return undertaleLayers();
  if(song.pack==='galaxy')return galaxyLayers();
+ if(song.pack==='matt')return [full('matt/stage/'+song.stage)];
  if(song.pack==='fnf')return [full('fnf/'+song.stage)];
  if(song.pack==='garcello')return garcelloLayers();
  if(song.pack==='agoti')return agotiLayers();

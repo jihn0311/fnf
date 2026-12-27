@@ -2,6 +2,7 @@
 // Every new release needs a unique id and changes:{mods:0,major:0,minor:1}.
 // See VERSIONING.md. Counts are cumulative; do not reset other components.
 const GAME_UPDATES = [
+ {id:'matt-v3-keys',changes:{mods:1,major:0,minor:0},date:'2026-12-27',title:'Wii Funkin’ · VS Matt V3',items:['38곡과 Legacy 5개 버전 추가','지원 곡에서 4키 또는 원본 6·7·9키 선택 가능 · 판정선 아래 키 안내'] },
  {id:'ranking-outbox-20261127',changes:{mods:0,major:0,minor:1},date:'2026-11-27',title:'랭킹 입력과 재등록',items:['닉네임 입력 중 게임 단축키를 막고 Enter로 등록할 수 있게 했습니다.','서버에 연결하지 못한 기록은 이 기기에 보관하고 연결 복구 후 랭킹을 열면 다시 등록합니다.']},
  {id:'2026-11-27-fnf-original',changes:{mods:1,major:0,minor:0},date:'2026-11-27',title:'FNF Original',items:['Tutorial, Week 1–7, Weekend 1 및 Erect와 Pico 리믹스 추가','Erect는 Normal, Nightmare 채보는 Hard에서 선택합니다.'] },
  {id:'2026-11-21-bf-mic-eye',changes:{mods:0,major:0,minor:1},date:'2026-11-21',title:'마이크 BF 눈 수정',items:['마이크를 든 BF의 두 번째 포즈에서 양쪽 눈이 보이도록 수정했습니다.']},
