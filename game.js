@@ -376,7 +376,7 @@ function press(lane){
     if(note.hurt&&typeof extraHurt==='function'){extraHurt(note,'hit');return;}
     note.hitOffsetMs=(t-note.time)/(settings.rate||1)*1000;
     const {kind,value,points}=timingResult((note.time-t)/(settings.rate||1));if(!note.noAnimation)animateSinger(playerSide(),lane,t,Math.max(0,note.time+(note.duration||0)-t));if(typeof extraNote==='function')extraNote(note,playerSide());
-    if(note.duration){note.holding=true;note.headKind=kind;note.headValue=value;note.headPoints=points;note.nextTick=Math.max(t,note.time)+.15*(settings.rate||1);judge({...note,done:false},kind,value,points);feedback=kind.toUpperCase();feedbackOffsetMs=note.hitOffsetMs;feedbackAt=t;feedbackColor=COLORS[mattDirection(lane)];if(kind==='perfect')splash(lane);if(kind==='bad')combo=0;}
+    if(note.duration){note.holding=true;note.headKind=kind;note.headValue=value;note.headPoints=points;note.nextTick=Math.max(t,note.time)+.15*(settings.rate||1);judge({...note,done:false},kind,value,points);feedback=kind.toUpperCase();feedbackOffsetMs=note.hitOffsetMs;feedbackAt=t;feedbackColor=song.mattKeys?mattLaneArt[lane].color:COLORS[lane];if(kind==='perfect')splash(lane);if(kind==='bad')combo=0;}
     else judge(note,kind,value,points);
   }
 }
@@ -554,16 +554,17 @@ function draw(t){prepareStageResolution();
   const galaxyNotes=typeof drawGalaxyNotes==='function'&&drawGalaxyNotes(t);
   for(const side of ['nova','echo']){
     if(song.mattKeys){
+      if(mattLaneArt.length!==song.mattKeys)continue;
       const k=song.mattKeys,keys=mattBindings(k),size=210/k,y0=targetY(side,t),human=side===playerSide(),chart=human?notes:opponentNotes;
       for(let i=0;i<k;i++){
         const x=laneX(i,side),d=mattDirection(i),lit=human?(flashes[i]>t||laneHeld(i)||botLit[i]):opponentLit[i];
-        stageArrow(x,y0,d,size,lit?COLORS[d]:'#aab7cd',false,t);
+        mattHead(i,x,y0,size,lit?'lit':'idle');
       }
       for(let j=chartStart(chart);j<chart.length;j++){
         const n=chart[j];if(n.time>visibleUntil)break;if(n.done)continue;
         const x=laneX(n.lane,side),d=mattDirection(n.lane),y=(human?n.holding:n.started)?y0:noteY(n.time,t,side);
-        if(n.duration)sustainSkin(x,y,noteY(n.time+n.duration,t,side),d,COLORS[d],false);
-        stageArrow(x,y,d,size,COLORS[d],true,t,n.time);
+        if(n.duration)mattHold(n.lane,x,y,noteY(n.time+n.duration,t,side),size);
+        mattHead(n.lane,x,y,size,'note');
       }
       if(human)keys.forEach((key,i)=>label(key===' '?'SPACE':key.toUpperCase(),laneX(i,side),y0+size+12,13,'#ffffff'));
       continue;
@@ -611,7 +612,7 @@ function draw(t){prepareStageResolution();
   splashes=splashes.filter(effect=>t-effect.at<.45);
   for(const effect of splashes){
     const age=Math.max(0,t-effect.at),progress=age/.45,x=laneX(effect.lane,playerSide()),y=targetY();
-    ctx.save();ctx.globalAlpha=1-progress;ctx.strokeStyle=COLORS[mattDirection(effect.lane)];ctx.lineWidth=3*(1-progress)+1;
+    ctx.save();ctx.globalAlpha=1-progress;ctx.strokeStyle=song.mattKeys?mattLaneArt[effect.lane].color:COLORS[effect.lane];ctx.lineWidth=3*(1-progress)+1;
     ctx.beginPath();ctx.arc(x,y,25+progress*45,0,Math.PI*2);ctx.stroke();
     for(let i=0;i<10;i++){
       const angle=i*Math.PI/5,radius=29+progress*65;
