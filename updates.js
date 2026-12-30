@@ -2,6 +2,7 @@
 // Every new release needs a unique id and changes:{mods:0,major:0,minor:1}.
 // See VERSIONING.md. Counts are cumulative; do not reset other components.
 const GAME_UPDATES = [
+ {id:'scroll-speed-10',changes:{mods:0,major:0,minor:1},date:'2026-12-27',title:'노트 속도 상한 확대',items:['슬라이더와 직접 입력으로 노트 속도를 최대 10배까지 설정할 수 있습니다.']},
  {id:'matt-multi-notes',changes:{mods:0,major:0,minor:1},date:'2026-12-27',title:'매트 다중 키 노트',items:['6·7·9키에서 매트 전용 화살표와 롱노트 적용','7·9키 중앙에 스페이스 전용 노트 표시']},
  {id:'matt-v3-keys',changes:{mods:1,major:0,minor:0},date:'2026-12-27',title:'Wii Funkin’ · VS Matt V3',items:['38곡과 Legacy 5개 버전 추가','지원 곡에서 4키 또는 원본 6·7·9키 선택 가능 · 판정선 아래 키 안내'] },
  {id:'ranking-outbox-20261127',changes:{mods:0,major:0,minor:1},date:'2026-11-27',title:'랭킹 입력과 재등록',items:['닉네임 입력 중 게임 단축키를 막고 Enter로 등록할 수 있게 했습니다.','서버에 연결하지 못한 기록은 이 기기에 보관하고 연결 복구 후 랭킹을 열면 다시 등록합니다.']},

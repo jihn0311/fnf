@@ -153,7 +153,7 @@ function readSettings(){
   for(const option of ($('difficulty').options||[]))option.disabled=!available.includes(option.value);
   if(!available.includes($('difficulty').value))$('difficulty').value=song.defaultDifficulty||available[0];
   if(song.sectionsByDifficulty)song.sections=song.sectionsByDifficulty[$('difficulty').value];
-  settings={playSide:$('play-side')?.value==='nova'?'nova':'echo',bot:!!$('bot-mode')?.checked,difficulty:$('difficulty').value,scroll:$('scroll').value,speed:Math.min(5,Math.max(.25,Number($('speed').value)||1)),rate:Math.min(16,Math.max(.5,Number($('rate').value)||1))};
+  settings={playSide:$('play-side')?.value==='nova'?'nova':'echo',bot:!!$('bot-mode')?.checked,difficulty:$('difficulty').value,scroll:$('scroll').value,speed:Math.min(Number($('speed').max)||10,Math.max(.25,Number($('speed').value)||1)),rate:Math.min(16,Math.max(.5,Number($('rate').value)||1))};
   if(song.bpmByDifficulty){BPM=song.bpmByDifficulty[settings.difficulty];BEAT=60/BPM;}
   $('track-meta').textContent='원곡 '+BPM+' BPM (1×) · 현재 '+Number((BPM*settings.rate).toFixed(2))+' BPM ('+settings.rate+'×) · '+formatTime(DURATION/settings.rate);
   if(typeof syncModUI==='function')syncModUI();if($('qt-dodge'))$('qt-dodge').hidden=!song.qtDodge;
@@ -663,7 +663,7 @@ window.addEventListener('blur',loseFocus);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus();});
 for(const id of ['song','difficulty','scroll','speed','rate','play-side','bot-mode'])$(id).addEventListener('input',()=>{if(state==='ready'||state==='finished'){const previous=song;readSettings();if(previous!==song){state='ready';pausedTime=0;notes=[];opponentNotes=[];voiceEvents=[];voiceIndex=0;score=combo=maxCombo=earned=judged=0;health=50;hits={perfect:0,good:0,bad:0,miss:0};splashes=[];feedback='';feedbackOffsetMs=null;actors.nova.until=actors.echo.until=-1;updateHud();$('title').textContent='새로운 비트, 새로운 무대.';$('description').textContent=song.description+' · 오른쪽 노트를 연주하세요.';$('overline').textContent='YOUR STAGE IS WAITING';$('start').innerHTML='플레이 시작 <span>↗</span>';showPlayKeys();$('status').textContent='READY TO PLAY';}}});
 function changeScrollSpeed(value){
- const speed=Math.min(5,Math.max(.25,Number(value)||1));settings.speed=speed;
+ const speed=Math.min(Number($('speed').max)||10,Math.max(.25,Number(value)||1));settings.speed=speed;
  $('speed').value=String(speed);$('speed-number').value=String(speed);$('speed-value').textContent=speed.toFixed(2)+'×';
 }
 $('speed').addEventListener('input',()=>changeScrollSpeed($('speed').value));
